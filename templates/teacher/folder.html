@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{{ url_for('teacher.dashboard') }}">Dashboard</a>
+        <h1>{{ folder.folder_name }}</h1>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-primary" href="{{ url_for('teacher.upload') }}">Upload Here</a>
+        <form method="post" action="{{ url_for('teacher.share_folder', folder_id=folder.id) }}">
+            <button class="btn btn-outline-success">Share Folder</button>
+        </form>
+    </div>
+</div>
+<form class="inline-form" method="post" action="{{ url_for('teacher.create_folder') }}">
+    <input type="hidden" name="parent_folder_id" value="{{ folder.id }}">
+    <input class="form-control form-control-lg" name="folder_name" placeholder="Subfolder name" required>
+    <button class="btn btn-success btn-lg">Create Subfolder</button>
+</form>
+<h2>Subfolders</h2>
+<div class="grid-list">
+    {% for subfolder in subfolders %}
+        <a class="tile-link" href="{{ url_for('teacher.folder_page', folder_id=subfolder.id) }}">📁 {{ subfolder.folder_name }}</a>
+    {% else %}
+        <p>No subfolders.</p>
+    {% endfor %}
+</div>
+<h2 class="mt-4">Files</h2>
+{% include "teacher/_file_table.html" %}
+{% endblock %}

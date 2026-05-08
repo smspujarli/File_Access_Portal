@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="form-panel" method="post">
+    <h1>{{ teacher.name }}</h1>
+    <label class="form-label">Teacher ID</label>
+    <input class="form-control form-control-lg" name="teacher_id" required>
+    <label class="form-label mt-3">Password</label>
+    <input class="form-control form-control-lg" type="password" name="password" required>
+    <button class="btn btn-primary btn-lg w-100 mt-4">Login</button>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Welcome, {{ teacher.name }}</h1>
+        <p>Storage used: {{ storage_used }} of {{ quota_gb }} GB</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-primary" href="{{ url_for('teacher.upload') }}">Upload File/Video</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('teacher.shares') }}">My Shared Links</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.change_password') }}">Change Password</a>
+        <a class="btn btn-outline-danger" href="{{ url_for('teacher.teacher_logout') }}">Logout</a>
+    </div>
+</div>
+<form class="inline-form" method="post" action="{{ url_for('teacher.create_folder') }}">
+    <input class="form-control form-control-lg" name="folder_name" placeholder="New folder name" required>
+    <button class="btn btn-success btn-lg">Create Folder</button>
+</form>
+<h2>My folders</h2>
+<div class="grid-list">
+    {% for folder in folders %}
+        <a class="tile-link" href="{{ url_for('teacher.folder_page', folder_id=folder.id) }}">📁 {{ folder.folder_name }}</a>
+    {% else %}
+        <p>No folders yet.</p>
+    {% endfor %}
+</div>
+<h2 class="mt-4">Recent uploads</h2>
+{% include "teacher/_file_table.html" %}
+{% endblock %}

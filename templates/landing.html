@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <img class="hero-logo" src="{{ url_for('static', filename='sms_final.png') }}" alt="School logo">
+    <h1>{{ portal_name }}</h1>
+    <p>{{ school_name }}</p>
+    <div class="action-row">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('teacher.teacher_selection') }}">Teacher Login</a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ url_for('admin.admin_login') }}">Admin Login</a>
+    </div>
+</section>
+{% endblock %}

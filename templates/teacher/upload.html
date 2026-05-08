@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="form-panel wide" method="post" enctype="multipart/form-data">
+    <h1>Upload file/video</h1>
+    <label class="form-label">Select folder</label>
+    <select class="form-select form-select-lg" name="folder_id" required>
+        {% for folder in folders %}
+            <option value="{{ folder.id }}">{{ folder.folder_name }}</option>
+        {% endfor %}
+    </select>
+    <label class="form-label mt-3">File title</label>
+    <input class="form-control" name="file_title" required>
+    <label class="form-label mt-3">Description</label>
+    <textarea class="form-control" name="description"></textarea>
+    <div class="row">
+        <div class="col-md-4 mt-3"><input class="form-control" name="class_name" placeholder="Class"></div>
+        <div class="col-md-4 mt-3"><input class="form-control" name="subject" placeholder="Subject"></div>
+        <div class="col-md-4 mt-3"><input class="form-control" name="chapter" placeholder="Chapter"></div>
+    </div>
+    <label class="form-label mt-3">File</label>
+    <input class="form-control form-control-lg" type="file" name="file" required>
+    <p class="help-text">Most school file types are accepted, including videos, audio, PDFs, images, Word, Excel, PowerPoint, text, and archives. Executable/script files are blocked for safety.</p>
+    <button class="btn btn-primary btn-lg w-100 mt-4">Upload</button>
+</form>
+{% endblock %}
