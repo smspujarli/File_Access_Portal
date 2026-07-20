@@ -1,0 +1,12 @@
+.env
+.venv/
+.venv_broken_python313/
+__pycache__/
+*.pyc
+*.db
+storage/*
+!storage/.gitkeep
+backups/*
+!backups/.gitkeep
+.DS_Store
+.idea/
