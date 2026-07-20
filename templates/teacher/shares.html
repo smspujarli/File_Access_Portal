@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1>My Shared Links</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for('teacher.dashboard') }}">Dashboard</a>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Name</th><th>Type</th><th>Created</th><th>Link</th><th>QR</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for share in shares %}
+        <tr>
+            <td>{{ share.file.file_title if share.share_type == "file" else share.folder.folder_name }}</td>
+            <td>{{ share.share_type }}</td>
+            <td>{{ share.created_at.strftime("%Y-%m-%d") }}</td>
+            <td><input class="form-control" readonly value="{{ public_url_for('student.shared_link', share_token=share.share_token) }}"></td>
+            <td><img class="qr small" src="{{ url_for('student.share_qr', share_token=share.share_token) }}" alt="QR"></td>
+            <td>Permanent</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">No shared links.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

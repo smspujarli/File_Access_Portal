@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grade-lab-shell">
+    <div class="page-head grade-lab-head">
+        <div>
+            <h1>Grade Lab</h1>
+            <p>{{ submission.student_name }} | {{ quiz.title }}</p>
+        </div>
+        <div class="button-bar">
+            {% if annotation.is_final %}
+                <a id="annotated-pdf-link" class="btn btn-outline-danger" href="{{ url_for('teacher.annotated_quiz_response_pdf', quiz_id=quiz.id, submission_id=submission.id) }}">View Annotated PDF</a>
+            {% else %}
+                <a id="annotated-pdf-link" class="btn btn-outline-danger" href="#" hidden>View Annotated PDF</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('teacher.grade_quiz_response', quiz_id=quiz.id, submission_id=submission.id) }}">Return to Grading</a>
+        </div>
+    </div>
+
+    <div class="lab-toolbar" aria-label="Grade Lab tools">
+        <div class="lab-tool-group" role="group" aria-label="Drawing tools">
+            <button class="btn btn-sm lab-tool is-active" type="button" data-tool="select">Select</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="pen">Red Pen</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="circle">Circle</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="cross">Cross</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="line">Line</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="remark">Remark</button>
+            <button class="btn btn-sm lab-tool" type="button" data-tool="eraser">Eraser</button>
+        </div>
+        <div class="lab-tool-group" role="group" aria-label="Edit tools">
+            <button class="btn btn-sm" id="lab-undo" type="button">Undo</button>
+            <button class="btn btn-sm" id="lab-redo" type="button">Redo</button>
+            <button class="btn btn-sm" id="lab-delete" type="button">Delete</button>
+            <button class="btn btn-sm" id="lab-clear" type="button">Clear Page</button>
+        </div>
+        <div class="lab-tool-group lab-page-tools">
+            <label for="lab-page-select">Page</label>
+            <select class="form-select" id="lab-page-select" disabled></select>
+            <button class="btn btn-sm" id="lab-zoom-out" type="button" aria-label="Zoom out">Zoom Out</button>
+            <button class="btn btn-sm" id="lab-zoom-in" type="button" aria-label="Zoom in">Zoom In</button>
+        </div>
+        <div class="lab-save-group">
+            <span id="lab-save-status" class="lab-save-status" role="status">Loading response...</span>
+            <button class="btn btn-primary" id="lab-save" type="button" disabled>Save Draft</button>
+            <button class="btn btn-success" id="lab-finalize" type="button" disabled>Finalize PDF</button>
+        </div>
+    </div>
+
+    <div id="lab-message" class="alert alert-danger" hidden></div>
+    <div id="lab-document" class="lab-document" aria-busy="true"></div>
+</div>
+
+<script id="grade-lab-config" type="application/json">{{ {
+    "sourceUrl": url_for('teacher.grade_lab_source_pdf', quiz_id=quiz.id, submission_id=submission.id),
+    "saveUrl": url_for('teacher.save_grade_lab', quiz_id=quiz.id, submission_id=submission.id),
+    "finalizeUrl": url_for('teacher.finalize_grade_lab', quiz_id=quiz.id, submission_id=submission.id),
+    "workerUrl": url_for('static', filename='vendor/pdfjs/pdf.worker.min.js'),
+    "actionToken": action_token,
+    "revision": annotation.revision,
+    "isFinal": annotation.is_final,
+    "annotations": annotation.annotation_data
+}|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/pdfjs/pdf.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/fabric/fabric.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/grade_lab.js') }}"></script>
+{% endblock %}

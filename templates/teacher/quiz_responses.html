@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ quiz.title }} Responses</h1>
+        <p>{{ quiz.teacher.name }} &gt; Quizzes &gt; {{ quiz.title }} &gt; Responses</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">Quiz</a>
+        <a class="btn btn-outline-success" href="{{ url_for('teacher.quiz_grades', quiz_id=quiz.id) }}">View Grades</a>
+    </div>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Student</th><th>Class</th><th>Subject</th><th>Submitted</th><th>Grade</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for submission in submissions %}
+        <tr>
+            <td><strong>{{ submission.student_name }}</strong></td>
+            <td>{{ submission.class_name }}</td>
+            <td>{{ submission.subject }}</td>
+            <td>{{ submission.submitted_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            <td>
+                {% if submission.graded_at %}
+                    {{ submission_total_marks(submission) }} / {{ submission.grade_max_marks }}
+                {% else %}
+                    Not graded
+                {% endif %}
+            </td>
+            <td class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teacher.quiz_response_detail', quiz_id=quiz.id, submission_id=submission.id) }}">Open</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('teacher.quiz_response_pdf', quiz_id=quiz.id, submission_id=submission.id) }}">PDF</a>
+                <a class="btn btn-sm btn-outline-success" href="{{ url_for('teacher.grade_quiz_response', quiz_id=quiz.id, submission_id=submission.id) }}">Grade</a>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">No Responses Yet</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

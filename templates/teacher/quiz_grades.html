@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ quiz.title }} Grades</h1>
+        <p>Class: {{ quiz.class_name or "Any" }} | Subject: {{ quiz.subject or "Any" }} | Quiz Date: {{ quiz.created_at.strftime("%Y-%m-%d") }}</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">Quiz</a>
+        <a class="btn btn-primary" href="{{ url_for('teacher.quiz_grades_pdf', quiz_id=quiz.id) }}">Download Grades</a>
+    </div>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Student</th><th>Class</th><th>Subject</th><th>Status</th><th>Marks</th></tr></thead>
+    <tbody>
+    {% for submission in submissions %}
+        <tr>
+            <td>{{ submission.student_name }}</td>
+            <td>{{ submission.class_name }}</td>
+            <td>{{ submission.subject }}</td>
+            <td>{% if submission.graded_at %}Graded{% else %}Submitted, not graded{% endif %}</td>
+            <td>{% if submission.graded_at %}{{ submission_total_marks(submission) }} / {{ submission.grade_max_marks }}{% else %}Pending{% endif %}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5">Quiz not attempted</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

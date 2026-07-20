@@ -1,0 +1,13 @@
+Grade Lab browser libraries
+
+PDF.js 3.11.174
+Source: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/
+License: Apache-2.0
+Files: pdfjs/pdf.min.js, pdfjs/pdf.worker.min.js
+
+Fabric.js 5.3.x (the distributed file reports 5.3.0)
+Source: https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js
+License: MIT
+File: fabric/fabric.min.js
+
+These files are stored locally so Grade Lab works without internet access.

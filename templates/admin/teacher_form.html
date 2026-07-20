@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="form-panel wide" method="post">
+    <h1>{{ "Edit Teacher" if teacher else "Add Teacher" }}</h1>
+    <input class="form-control mt-3" name="name" placeholder="Teacher name" value="{{ teacher.name if teacher else '' }}" required>
+    <input class="form-control mt-3" name="teacher_login_id" placeholder="Teacher login ID" value="{{ teacher.teacher_login_id if teacher else '' }}" required>
+    <input class="form-control mt-3" name="email" placeholder="Email optional" value="{{ teacher.email if teacher and teacher.email else '' }}">
+    <input class="form-control mt-3" name="phone" placeholder="Phone optional" value="{{ teacher.phone if teacher and teacher.phone else '' }}">
+    <div class="quota-row mt-3">
+        <label for="storage_quota_gb">Storage Quota</label>
+        <div class="input-with-unit">
+            <input id="storage_quota_gb" class="form-control" type="number" step="0.1" min="0.1" name="storage_quota_gb" aria-label="Storage quota in GB" value="{{ mb_to_gb(teacher.storage_quota_mb) if teacher else 20 }}" required>
+            <span>GB</span>
+        </div>
+    </div>
+    <input class="form-control mt-3" type="password" name="password" placeholder="{{ 'New password optional' if teacher else 'Initial password' }}" {% if not teacher %}required{% endif %}>
+    <label class="mt-3"><input type="checkbox" name="is_active" {% if not teacher or teacher.is_active %}checked{% endif %}> Active</label>
+    <button class="btn btn-primary btn-lg w-100 mt-4">Save Teacher</button>
+</form>
+{% endblock %}

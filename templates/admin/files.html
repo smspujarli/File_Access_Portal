@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Admin File Manager</h1></div>
+<div class="table-responsive">
+<table class="table">
+    <thead><tr><th>Title</th><th>Teacher</th><th>Type</th><th>Class</th><th>Subject</th><th>Location</th></tr></thead>
+    <tbody>
+    {% for file in files %}
+        <tr><td>{{ file.file_title }}</td><td>{{ file.teacher.name }}</td><td>{{ file.file_type }}</td><td>{{ file.class_name or "" }}</td><td>{{ file.subject or "" }}</td><td>{{ file.folder.folder_name }}</td></tr>
+    {% else %}
+        <tr><td colspan="6">No files.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Grade {{ submission.student_name }}</h1>
+        <p>{{ quiz.title }}</p>
+    </div>
+    <div class="button-bar grade-header-actions">
+        <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="{{ url_for('teacher.grade_lab', quiz_id=quiz.id, submission_id=submission.id) }}">GRADE LAB</a>
+        {% if submission.annotation %}
+            <span class="status-badge {{ 'status-active' if submission.annotation.is_final else 'status-draft' }}">{{ "Finalized" if submission.annotation.is_final else "Draft saved" }}</span>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quiz_response_detail', quiz_id=quiz.id, submission_id=submission.id) }}">Back</a>
+    </div>
+</div>
+<form method="post" class="stacked-form">
+    <div class="form-panel wide">
+        <label class="form-label" for="maximum_marks">Maximum Marks</label>
+        <input class="form-control form-control-lg" id="maximum_marks" name="maximum_marks" type="number" min="0" step="0.01" value="{{ submission.grade_max_marks or '' }}" required>
+    </div>
+    <div class="question-list">
+    {% for row in rows %}
+        <section class="question-card">
+            <h3>Q{{ loop.index }}. {{ row.question.question_text }}</h3>
+            <p class="muted">{{ "Required" if row.question.is_required else "Optional" }}</p>
+            {% if row.question.media_path %}
+                <img class="question-media-image" src="{{ url_for('teacher.quiz_question_media', quiz_id=quiz.id, question_id=row.question.id) }}" alt="Question image">
+            {% endif %}
+            {% if row.question.video_url %}
+                <p><a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ row.question.video_url }}">Open video link</a></p>
+            {% endif %}
+            <p><strong>Submitted answer:</strong> {{ row.answer }}</p>
+            {% if row.question.question_type != "descriptive" %}
+                <p><strong>Correct answer:</strong> {{ row.correct_answer }}</p>
+            {% endif %}
+            <label class="form-label" for="marks_{{ row.question.id }}">Enter marks</label>
+            <input class="form-control marks-input" id="marks_{{ row.question.id }}" name="marks_{{ row.question.id }}" type="number" min="0" step="0.01" value="{{ row.grade.marks if row.grade else '' }}">
+        </section>
+    {% endfor %}
+    </div>
+    <div class="button-bar mt-4">
+        <button class="btn btn-success btn-lg">Save Grades</button>
+        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('teacher.quiz_responses', quiz_id=quiz.id) }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

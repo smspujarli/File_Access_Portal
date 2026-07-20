@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Manage Quizzes</h1>
+        <p>View and control quizzes created by every teacher.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+</div>
+
+<form class="filter-panel" method="get">
+    <input class="form-control" name="q" value="{{ request.args.get('q', '') }}" placeholder="Quiz title, teacher name, or teacher ID">
+    <select class="form-select" name="teacher_id">
+        <option value="">All teachers</option>
+        {% for teacher in teachers %}
+            <option value="{{ teacher.id }}" {% if request.args.get('teacher_id') == teacher.id|string %}selected{% endif %}>{{ teacher.name }} ({{ teacher.teacher_login_id }})</option>
+        {% endfor %}
+    </select>
+    <select class="form-select" name="class_name">
+        <option value="">All classes</option>
+        {% for item in classes %}<option value="{{ item }}" {% if request.args.get('class_name') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="subject">
+        <option value="">All subjects</option>
+        {% for item in subjects %}<option value="{{ item }}" {% if request.args.get('subject') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="status">
+        <option value="">Any status</option>
+        <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if request.args.get('status') == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+    <button class="btn btn-primary">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.admin_quizzes') }}">Clear</a>
+</form>
+
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Quiz</th><th>Teacher</th><th>Class / Subject</th><th>Questions</th><th>Responses</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for quiz, question_count, submission_count in pagination.items %}
+        <tr>
+            <td><strong>{{ quiz.title }}</strong></td>
+            <td>{{ quiz.teacher.name }}<br><span class="muted-text">{{ quiz.teacher.teacher_login_id }}</span></td>
+            <td>{{ quiz.class_name or "Any class" }}<br><span class="muted-text">{{ quiz.subject or "Any subject" }}</span></td>
+            <td>{{ question_count }}</td>
+            <td>{{ submission_count }}</td>
+            <td><span class="status-badge {{ 'status-active' if quiz.is_active else 'status-inactive' }}">{{ "Active" if quiz.is_active else "Inactive" }}</span></td>
+            <td>{{ quiz.updated_at.strftime("%Y-%m-%d") }}</td>
+            <td class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.admin_quiz_detail', quiz_id=quiz.id) }}">View</a>
+                <form method="post" action="{{ url_for('admin.admin_quiz_status', quiz_id=quiz.id) }}">
+                    <input type="hidden" name="action_token" value="{{ action_token }}">
+                    <input type="hidden" name="is_active" value="{{ 'false' if quiz.is_active else 'true' }}">
+                    <input type="hidden" name="next" value="{{ request.full_path }}">
+                    <button class="btn btn-sm {{ 'btn-outline-warning' if quiz.is_active else 'btn-outline-success' }}">{{ "Deactivate" if quiz.is_active else "Activate" }}</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8">No quizzes match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination-bar" aria-label="Quiz pages">
+    {% if pagination.has_prev %}<a class="btn btn-sm" href="{{ url_for('admin.admin_quizzes', page=pagination.prev_num, q=request.args.get('q', ''), teacher_id=request.args.get('teacher_id', ''), class_name=request.args.get('class_name', ''), subject=request.args.get('subject', ''), status=request.args.get('status', '')) }}">Previous</a>{% endif %}
+    <span>Page {{ pagination.page }} of {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="btn btn-sm" href="{{ url_for('admin.admin_quizzes', page=pagination.next_num, q=request.args.get('q', ''), teacher_id=request.args.get('teacher_id', ''), class_name=request.args.get('class_name', ''), subject=request.args.get('subject', ''), status=request.args.get('status', '')) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="student-view">
+    <div class="page-head">
+        <h1>{{ folder.folder_name }}</h1>
+        {% if parent_folder %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('student.shared_folder', share_token=share.share_token, folder_id=parent_folder.id) }}">Back</a>
+        {% elif folder.id != share.folder_id %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('student.shared_link', share_token=share.share_token) }}">Back</a>
+        {% endif %}
+    </div>
+    {% if subfolders %}
+        <h2>Folders</h2>
+        <div class="file-grid">
+            {% for subfolder in subfolders %}
+                <div class="file-card">
+                    <h2>{{ subfolder.folder_name }}</h2>
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('student.shared_folder', share_token=share.share_token, folder_id=subfolder.id) }}">Open Folder</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    <h2>Files</h2>
+    <div class="file-grid">
+        {% for file in files %}
+            <div class="file-card">
+                <h2>{{ file.file_title }}</h2>
+                <p>{{ file.file_type|upper }} · {{ human_size(file.file_size) }}</p>
+                {% if is_video_file(file) %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('student.shared_file_player', share_token=share.share_token, file_id=file.id) }}">Play Video</a>
+                {% elif is_audio_file(file) %}
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('student.shared_file_player', share_token=share.share_token, file_id=file.id) }}">Play Audio</a>
+                {% else %}
+                    <a class="btn btn-primary btn-lg" target="_blank" href="{{ url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id) }}">Open</a>
+                {% endif %}
+                {% if share.allow_download %}
+                    <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id, download=1) }}">Download</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>No files are available in this folder.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

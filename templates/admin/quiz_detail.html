@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ quiz.title }}</h1>
+        <p>Created by {{ quiz.teacher.name }} ({{ quiz.teacher.teacher_login_id }})</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-outline-secondary" href="{{ url_for('admin.admin_quizzes') }}">All Quizzes</a>
+        <form method="post" action="{{ url_for('admin.admin_quiz_status', quiz_id=quiz.id) }}">
+            <input type="hidden" name="action_token" value="{{ action_token }}">
+            <input type="hidden" name="is_active" value="{{ 'false' if quiz.is_active else 'true' }}">
+            <button class="btn {{ 'btn-outline-warning' if quiz.is_active else 'btn-outline-success' }}">{{ "Deactivate" if quiz.is_active else "Activate" }}</button>
+        </form>
+    </div>
+</div>
+
+<dl class="details quiz-admin-details">
+    <dt>Status</dt><dd><span class="status-badge {{ 'status-active' if quiz.is_active else 'status-inactive' }}">{{ "Active" if quiz.is_active else "Inactive" }}</span></dd>
+    <dt>Class</dt><dd>{{ quiz.class_name or "Any class" }}</dd>
+    <dt>Subject</dt><dd>{{ quiz.subject or "Any subject" }}</dd>
+    <dt>Time limit</dt><dd>{{ quiz.time_limit_minutes ~ " minutes" if quiz.time_limit_minutes else "No time limit" }}</dd>
+    <dt>Question order</dt><dd>{{ "Randomized" if quiz.randomize_questions else "Fixed" }}</dd>
+    <dt>Responses</dt><dd>{{ submission_count }}</dd>
+    <dt>Created</dt><dd>{{ quiz.created_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+    <dt>Updated</dt><dd>{{ quiz.updated_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+    <dt>Description</dt><dd>{{ quiz.description or "No description" }}</dd>
+</dl>
+
+<h2 class="mt-4">Questions</h2>
+<div class="question-list">
+{% for question in questions %}
+    <section class="question-card">
+        <div class="question-heading">
+            <strong>{{ loop.index }}. {{ question.question_text }}</strong>
+            <span>{{ question.question_type|replace('_', ' ')|title }} | {{ "Required" if question.is_required else "Optional" }}</span>
+        </div>
+        {% if question.media_path %}
+            <img class="question-media-image" src="{{ url_for('admin.admin_quiz_question_media', quiz_id=quiz.id, question_id=question.id) }}" alt="Question image">
+        {% endif %}
+        {% if question.video_url %}<p><a href="{{ question.video_url }}" target="_blank" rel="noopener">Open question video</a></p>{% endif %}
+        {% if question.options %}
+            <ol class="option-list">
+            {% for option in question.options %}<li>{{ option.option_text }}{% if option.is_correct %} <strong>(Correct)</strong>{% endif %}</li>{% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+{% else %}
+    <p class="empty-message">This quiz has no active questions.</p>
+{% endfor %}
+</div>
+
+<section class="danger-zone mt-4">
+    <h2>Delete Quiz Permanently</h2>
+    <p>This removes all questions, {{ submission_count }} student responses, grades, and uploaded question images. This cannot be undone.</p>
+    <form class="stacked-form" method="post" action="{{ url_for('admin.admin_delete_quiz', quiz_id=quiz.id) }}" onsubmit="return confirm('Permanently delete this quiz and all student responses?');">
+        <input type="hidden" name="action_token" value="{{ action_token }}">
+        <label class="form-label" for="confirm_title">Type the quiz title to confirm: <strong>{{ quiz.title }}</strong></label>
+        <input class="form-control" id="confirm_title" name="confirm_title" required autocomplete="off">
+        <button class="btn btn-danger">Delete Quiz Permanently</button>
+    </form>
+</section>
+{% endblock %}

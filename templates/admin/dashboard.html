@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1>Admin Dashboard</h1>
+    <a class="btn btn-outline-danger" href="{{ url_for('admin.admin_logout') }}">Logout</a>
+</div>
+<div class="stat-grid">
+    <div><strong>{{ stats.total_teachers }}</strong><span>Teachers</span></div>
+    <div><strong>{{ stats.total_files }}</strong><span>Files</span></div>
+    <div><strong>{{ stats.total_quizzes }}</strong><span>Quizzes</span></div>
+    <div><strong>{{ stats.active_quizzes }}</strong><span>Active Quizzes</span></div>
+    <div><strong>{{ stats.total_storage }}</strong><span>Storage Used</span></div>
+    <div><strong>{{ stats.share_links }}</strong><span>Share Links</span></div>
+</div>
+<div class="button-grid">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.manage_teachers') }}">Manage Teachers</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.admin_files') }}">Manage Files</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.admin_quizzes') }}">Manage Quizzes</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.storage_report') }}">Storage Report</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.logs') }}">Activity Logs</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.backup') }}">Backup</a>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('admin.settings') }}">Settings</a>
+</div>
+<h2 class="mt-4">Recent uploads</h2>
+<ul class="clean-list">
+    {% for file in stats.recent_uploads %}
+        <li>{{ file.file_title }} by {{ file.teacher.name }} on {{ file.uploaded_at.strftime("%Y-%m-%d") }}</li>
+    {% else %}
+        <li>No uploads yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

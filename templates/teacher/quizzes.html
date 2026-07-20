@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Quizzes</h1>
+        <p>Create quizzes, share them with students, review responses, and grade submissions.</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-primary" href="{{ url_for('teacher.create_quiz') }}">Create Quiz</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.dashboard') }}">Dashboard</a>
+    </div>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Quiz</th><th>Class</th><th>Subject</th><th>Created</th><th>Share</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for quiz in quizzes %}
+        <tr>
+            <td><strong>{{ quiz.title }}</strong></td>
+            <td>{{ quiz.class_name or "Any" }}</td>
+            <td>{{ quiz.subject or "Any" }}</td>
+            <td>{{ quiz.created_at.strftime("%Y-%m-%d") }}</td>
+            <td><input class="form-control" readonly value="{{ public_url_for('student.shared_quiz', share_token=quiz.share_token) }}"></td>
+            <td class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teacher.quiz_detail', quiz_id=quiz.id) }}">Open</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('teacher.quiz_responses', quiz_id=quiz.id) }}">Responses</a>
+                <a class="btn btn-sm btn-outline-success" href="{{ url_for('teacher.quiz_grades', quiz_id=quiz.id) }}">Grades</a>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">No quizzes yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

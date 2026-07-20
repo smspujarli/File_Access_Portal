@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="student-view">
+    <h1>{{ quiz.title }}</h1>
+    {% if quiz.description %}<p>{{ quiz.description }}</p>{% endif %}
+    {% if quiz.time_limit_minutes and not time_expired %}
+        <div class="timer-panel" data-quiz-timer data-started-at="{{ started_at }}" data-timer-url="{{ url_for('student.quiz_timer', share_token=quiz.share_token) }}">
+            Time remaining: <strong data-time-remaining>Loading...</strong>
+        </div>
+    {% endif %}
+    <form method="post" class="quiz-form" id="quiz-form">
+        <input type="hidden" name="started_at" value="{{ started_at }}">
+        <input type="hidden" name="question_order" value="{{ question_order }}">
+        {% for question in questions %}
+            {% set saved_answer = submitted_answers.get(question.id) %}
+            <section class="question-card {% if question.id in missing_required_ids %}question-missing{% endif %}">
+                <h2>Q{{ loop.index }}. {{ question.question_text }}</h2>
+                <p class="muted">{{ "Required" if question.is_required else "Optional" }}</p>
+                {% if question.media_path %}
+                    <img class="question-media-image" src="{{ url_for('student.quiz_question_media', share_token=quiz.share_token, question_id=question.id) }}" alt="Question image">
+                {% endif %}
+                {% if question.video_url %}
+                    <p><a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ question.video_url }}">Open video link</a></p>
+                {% endif %}
+                {% if question.id in missing_required_ids %}
+                    <p class="field-error">This question is required.</p>
+                {% endif %}
+                {% if question.question_type == "mcq_single" %}
+                    {% for option in question.options %}
+                        <label class="choice-line">
+                            <input type="radio" name="question_{{ question.id }}" value="{{ option.id }}" {% if saved_answer|string == option.id|string %}checked{% endif %}>
+                            <span>{{ option.option_text }}</span>
+                        </label>
+                    {% endfor %}
+                {% elif question.question_type == "mcq_multiple" %}
+                    {% for option in question.options %}
+                        <label class="choice-line">
+                            <input type="checkbox" name="question_{{ question.id }}" value="{{ option.id }}" {% if saved_answer and option.id|string in saved_answer %}checked{% endif %}>
+                            <span>{{ option.option_text }}</span>
+                        </label>
+                    {% endfor %}
+                {% else %}
+                    <textarea class="form-control" name="question_{{ question.id }}" rows="6">{{ saved_answer if saved_answer else "" }}</textarea>
+                    <button class="btn btn-sm btn-outline-secondary mt-3" type="button" data-save-answer>Submit answer</button>
+                    <span class="save-note" aria-live="polite"></span>
+                {% endif %}
+            </section>
+        {% else %}
+            <p>This quiz has no questions yet.</p>
+        {% endfor %}
+        <section class="form-panel wide">
+            <h2>Submit your quiz</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="form-label" for="student_name">Name</label>
+                    <input class="form-control" id="student_name" name="student_name" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="class_name">Class</label>
+                    <input class="form-control" id="class_name" name="class_name" value="{{ quiz.class_name or '' }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="subject">Subject</label>
+                    <input class="form-control" id="subject" name="subject" value="{{ quiz.subject or '' }}" required>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg mt-4" {% if time_expired %}disabled{% endif %}>Submit your quiz</button>
+        </section>
+    </form>
+</div>
+<script>
+const quizForm = document.getElementById("quiz-form");
+document.querySelectorAll("[data-save-answer]").forEach(button => {
+    button.addEventListener("click", () => {
+        const note = button.nextElementSibling;
+        if (note) {
+            note.textContent = "Answer ready for final submission.";
+        }
+    });
+});
+const timerPanel = document.querySelector("[data-quiz-timer]");
+if (timerPanel) {
+    const output = timerPanel.querySelector("[data-time-remaining]");
+    const startedAt = new Date(timerPanel.dataset.startedAt);
+    const timerUrl = timerPanel.dataset.timerUrl;
+    let timeLimitMinutes = null;
+
+    async function refreshTimeLimit() {
+        try {
+            const response = await fetch(timerUrl, { cache: "no-store" });
+            const data = await response.json();
+            timeLimitMinutes = data.time_limit_minutes;
+        } catch (error) {
+            // Keep the last known limit if the network briefly drops.
+        }
+    }
+
+    function renderTimer() {
+        if (!timeLimitMinutes) {
+            output.textContent = "No time limit";
+            return;
+        }
+        const endAt = new Date(startedAt.getTime() + timeLimitMinutes * 60 * 1000);
+        const remainingMs = endAt.getTime() - Date.now();
+        if (remainingMs <= 0) {
+            output.textContent = "Time up";
+            quizForm.requestSubmit();
+            return;
+        }
+        const totalSeconds = Math.floor(remainingMs / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = String(totalSeconds % 60).padStart(2, "0");
+        output.textContent = `${minutes}:${seconds}`;
+    }
+
+    refreshTimeLimit().then(renderTimer);
+    setInterval(() => refreshTimeLimit().then(renderTimer), 30000);
+    setInterval(renderTimer, 1000);
+}
+</script>
+{% endblock %}

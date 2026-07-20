@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ quiz.class_name or "Any class" }} | {{ quiz.subject or "Any subject" }} | {{ submissions_count }} responses</p>
+        <p class="muted">
+            Time: {{ quiz.time_limit_minutes ~ " minutes" if quiz.time_limit_minutes else "No time limit" }} |
+            Order: {{ "Randomized" if quiz.randomize_questions else "Fixed" }} |
+            Status: {{ "Active" if quiz.is_active else "Inactive" }}
+        </p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-primary" href="{{ url_for('teacher.edit_quiz', quiz_id=quiz.id) }}">Edit Quiz</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quizzes') }}">All Quizzes</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('teacher.quiz_responses', quiz_id=quiz.id) }}">Responses</a>
+        <a class="btn btn-outline-success" href="{{ url_for('teacher.quiz_grades', quiz_id=quiz.id) }}">View Grades</a>
+    </div>
+</div>
+<div class="share-panel">
+    <div>
+        <label class="form-label">Student quiz link</label>
+        <input class="form-control" readonly value="{{ public_url_for('student.shared_quiz', share_token=quiz.share_token) }}">
+    </div>
+    <div class="quiz-qr-block">
+        <img class="qr quiz-qr" src="{{ url_for('student.quiz_qr', share_token=quiz.share_token) }}" alt="Quiz QR">
+        <a class="btn btn-outline-primary" href="{{ url_for('student.quiz_qr', share_token=quiz.share_token, download=1) }}">Download Quiz QR Code</a>
+    </div>
+</div>
+<div class="form-panel wide">
+    <h2>Add question</h2>
+    <form method="post" action="{{ url_for('teacher.add_quiz_question', quiz_id=quiz.id) }}" class="stacked-form" id="question-form" enctype="multipart/form-data">
+        <label class="form-label" for="question_type">Question type</label>
+        <select class="form-select" id="question_type" name="question_type" required>
+            <option value="mcq_single">MCQ - one correct answer</option>
+            <option value="mcq_multiple">MCQ - multiple correct answers</option>
+            <option value="descriptive">Descriptive answer</option>
+        </select>
+        <label class="form-label mt-3" for="question_text">Question</label>
+        <textarea class="form-control" id="question_text" name="question_text" rows="3" required></textarea>
+        <label class="choice-line mt-3">
+            <input type="checkbox" name="is_required">
+            <span>Required question</span>
+        </label>
+        <div id="mcq-options" class="mt-3">
+            {% for index in range(1, 5) %}
+                <div class="option-editor">
+                    <input class="form-control" name="option_{{ index }}" placeholder="Option {{ index }}">
+                    <label class="choice-line"><input type="checkbox" name="correct_options" value="{{ index }}"> Correct</label>
+                </div>
+            {% endfor %}
+        </div>
+        <label class="form-label mt-3" for="question_image">Question image</label>
+        <input class="form-control" id="question_image" name="question_image" type="file" accept="image/*">
+        <label class="form-label mt-3" for="video_url">Video link</label>
+        <input class="form-control" id="video_url" name="video_url" placeholder="Paste a local portal video link or URL">
+        <button class="btn btn-success mt-3">Add Question</button>
+    </form>
+</div>
+<h2>Questions</h2>
+<div class="question-list">
+    {% for question in questions %}
+        <section class="question-card">
+            <h3>Q{{ loop.index }}. {{ question.question_text }}</h3>
+            <p class="muted">{{ question.question_type.replace("_", " ") }} | {{ "Required" if question.is_required else "Optional" }}</p>
+            {% if question.media_path %}
+                <img class="question-media-image" src="{{ url_for('teacher.quiz_question_media', quiz_id=quiz.id, question_id=question.id) }}" alt="Question image">
+            {% endif %}
+            {% if question.video_url %}
+                <p><a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ question.video_url }}">Open video link</a></p>
+            {% endif %}
+            {% if question.question_type != "descriptive" %}
+                <ol>
+                {% for option in question.options %}
+                    <li>{{ option.option_text }}{% if option.is_correct %} <strong>(correct)</strong>{% endif %}</li>
+                {% endfor %}
+                </ol>
+            {% endif %}
+            <div class="button-bar">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teacher.edit_quiz_question', quiz_id=quiz.id, question_id=question.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('teacher.delete_quiz_question', quiz_id=quiz.id, question_id=question.id) }}">
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this question? Existing submissions will be preserved.')">Delete</button>
+                </form>
+            </div>
+        </section>
+    {% else %}
+        <p>No questions yet.</p>
+    {% endfor %}
+</div>
+<script>
+const questionType = document.getElementById("question_type");
+const mcqOptions = document.getElementById("mcq-options");
+function syncQuestionFields() {
+    const isDescriptive = questionType.value === "descriptive";
+    mcqOptions.hidden = isDescriptive;
+    mcqOptions.querySelectorAll("input").forEach(input => input.required = !isDescriptive && input.type === "text");
+    const correctInputs = mcqOptions.querySelectorAll("input[name='correct_options']");
+    correctInputs.forEach(input => input.type = questionType.value === "mcq_single" ? "radio" : "checkbox");
+}
+questionType.addEventListener("change", syncQuestionFields);
+syncQuestionFields();
+</script>
+{% endblock %}

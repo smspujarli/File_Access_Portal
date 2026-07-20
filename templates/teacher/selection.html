@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1>Select Teacher</h1>
+</div>
+<div class="grid-list">
+    {% for teacher in teachers %}
+        <a class="tile-link" href="{{ url_for('teacher.teacher_login', teacher_db_id=teacher.id) }}">{{ teacher.name }}</a>
+    {% else %}
+        <p>No active teachers found. Ask the admin to add teachers.</p>
+    {% endfor %}
+</div>
+{% endblock %}

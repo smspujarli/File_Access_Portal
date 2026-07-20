@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-panel wide">
+    <h1>{{ "Edit Quiz" if quiz else "Create Quiz" }}</h1>
+    <form method="post" class="stacked-form">
+        <label class="form-label" for="title">Quiz name</label>
+        <input class="form-control form-control-lg" id="title" name="title" value="{{ quiz.title if quiz else '' }}" required>
+        <div class="row mt-3">
+            <div class="col-md-4">
+                <label class="form-label" for="class_name">Class</label>
+                <input class="form-control" id="class_name" name="class_name" value="{{ quiz.class_name if quiz and quiz.class_name else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="subject">Subject</label>
+                <input class="form-control" id="subject" name="subject" value="{{ quiz.subject if quiz and quiz.subject else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="time_limit_minutes">Time limit</label>
+                <div class="input-with-unit">
+                    <input class="form-control" id="time_limit_minutes" name="time_limit_minutes" type="number" min="0" step="1" value="{{ quiz.time_limit_minutes if quiz and quiz.time_limit_minutes else '' }}" placeholder="No limit">
+                    <span>min</span>
+                </div>
+            </div>
+        </div>
+        <label class="form-label mt-3" for="description">Description</label>
+        <textarea class="form-control" id="description" name="description" rows="4">{{ quiz.description if quiz and quiz.description else '' }}</textarea>
+        <label class="choice-line mt-3">
+            <input type="checkbox" name="randomize_questions" {% if quiz and quiz.randomize_questions %}checked{% endif %}>
+            <span>Randomize question order for students</span>
+        </label>
+        <label class="choice-line">
+            <input type="checkbox" name="is_active" {% if not quiz or quiz.is_active %}checked{% endif %}>
+            <span>Quiz is active / published</span>
+        </label>
+        <p class="help-text">Leave time limit blank for no time limit. You can change this later, even while students are taking the quiz.</p>
+        <div class="button-bar mt-4">
+            <button class="btn btn-primary">{{ "Save Quiz" if quiz else "Create Quiz" }}</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quizzes') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

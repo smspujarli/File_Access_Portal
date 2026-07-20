@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <h1>Manage Teachers</h1>
+    <a class="btn btn-success" href="{{ url_for('admin.add_teacher') }}">Add Teacher</a>
+</div>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Name</th><th>Teacher ID</th><th>Status</th><th>Storage Used</th><th>Last Login</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for teacher in teachers %}
+        <tr>
+            <td>{{ teacher.name }}</td>
+            <td>{{ teacher.teacher_login_id }}</td>
+            <td>{{ "Active" if teacher.is_active else "Disabled" }}</td>
+            <td>{{ usage[teacher.id] }}</td>
+            <td>{{ teacher.last_login.strftime("%Y-%m-%d") if teacher.last_login else "Never" }}</td>
+            <td class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.edit_teacher', teacher_id=teacher.id) }}">Edit</a>
+                <a class="btn btn-sm btn-outline-warning" href="{{ url_for('admin.reset_teacher_password', teacher_id=teacher.id) }}">Reset Password</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

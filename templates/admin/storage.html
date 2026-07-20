@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Storage Report</h1>
+<table class="table">
+    <thead><tr><th>Teacher</th><th>Used</th><th>Quota</th></tr></thead>
+    <tbody>
+    {% for teacher in teachers %}
+        <tr><td>{{ teacher.name }}</td><td>{{ human_size(usage(teacher.id)) }}</td><td>{{ mb_to_gb(teacher.storage_quota_mb) }} GB</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

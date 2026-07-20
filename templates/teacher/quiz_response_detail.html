@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ submission.student_name }}</h1>
+        <p>{{ quiz.title }} response PDF and answers</p>
+    </div>
+    <div class="button-bar">
+        <a class="btn btn-outline-secondary" href="{{ url_for('teacher.quiz_responses', quiz_id=quiz.id) }}">Responses</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('teacher.quiz_response_pdf', quiz_id=quiz.id, submission_id=submission.id) }}">Open PDF</a>
+        <a class="btn btn-success" href="{{ url_for('teacher.grade_quiz_response', quiz_id=quiz.id, submission_id=submission.id) }}">Grade</a>
+        {% if submission.annotation %}
+            <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="{{ url_for('teacher.grade_lab', quiz_id=quiz.id, submission_id=submission.id) }}">Continue Grade Lab</a>
+        {% endif %}
+        {% if submission.annotation and submission.annotation.is_final %}
+            <a class="btn btn-outline-danger" href="{{ url_for('teacher.annotated_quiz_response_pdf', quiz_id=quiz.id, submission_id=submission.id) }}">View Annotated PDF</a>
+        {% endif %}
+    </div>
+</div>
+<div class="details mb-3">
+    <strong>Name</strong><span>{{ submission.student_name }}</span>
+    <strong>Class</strong><span>{{ submission.class_name }}</span>
+    <strong>Subject</strong><span>{{ submission.subject }}</span>
+    <strong>Submitted</strong><span>{{ submission.submitted_at.strftime("%Y-%m-%d %H:%M") }}</span>
+    <strong>Grade</strong><span>{% if submission.graded_at %}{{ submission_total_marks(submission) }} / {{ submission.grade_max_marks }}{% else %}Not graded{% endif %}</span>
+</div>
+<div class="question-list">
+    {% for row in rows %}
+        <section class="question-card">
+            <h3>Q{{ loop.index }}. {{ row.question.question_text }}</h3>
+            <p class="muted">{{ "Required" if row.question.is_required else "Optional" }}</p>
+            {% if row.question.media_path %}
+                <img class="question-media-image" src="{{ url_for('teacher.quiz_question_media', quiz_id=quiz.id, question_id=row.question.id) }}" alt="Question image">
+            {% endif %}
+            {% if row.question.video_url %}
+                <p><a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ row.question.video_url }}">Open video link</a></p>
+            {% endif %}
+            <p><strong>Submitted answer:</strong> {{ row.answer }}</p>
+            {% if row.question.question_type != "descriptive" %}
+                <p><strong>Correct answer:</strong> {{ row.correct_answer }}</p>
+            {% endif %}
+            <p><strong>Marks:</strong> {{ row.grade.marks if row.grade else "Not graded" }}</p>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

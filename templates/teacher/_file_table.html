@@ -1,0 +1,27 @@
+<div class="table-responsive">
+    {% set list_files = files if files is defined else recent_uploads %}
+    <table class="table align-middle">
+        <thead><tr><th>Title</th><th>Type</th><th>Uploaded</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for file in list_files %}
+            <tr>
+                <td>{{ file.file_title }}</td>
+                <td>{{ file.file_type|upper }}</td>
+                <td>{{ file.uploaded_at.strftime("%Y-%m-%d") }}</td>
+                <td class="table-actions">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('teacher.file_details', file_id=file.id) }}">Details</a>
+                    <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ url_for('teacher.preview_file', file_id=file.id) }}">Preview</a>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" data-rename-target="rename-file-{{ file.id }}">Rename</button>
+                    <form class="rename-form" id="rename-file-{{ file.id }}" method="post" action="{{ url_for('teacher.rename_file', file_id=file.id) }}" hidden>
+                        <label class="form-label" for="file-title-{{ file.id }}">New File name</label>
+                        <input class="form-control" id="file-title-{{ file.id }}" name="file_title" value="{{ file.file_title }}" required>
+                        <button class="btn btn-sm btn-success">Confirm</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No files found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>

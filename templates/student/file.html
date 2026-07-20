@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="student-view">
+    <h1>{{ file.file_title }}</h1>
+    {% set raw_url = url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id) %}
+    {% if is_video_file(file) %}
+        <video class="video-player" controls preload="metadata">
+            <source src="{{ raw_url }}" type="{{ mimetype_for(file) }}">
+        </video>
+    {% elif is_audio_file(file) %}
+        <audio class="audio-player" controls preload="metadata">
+            <source src="{{ raw_url }}" type="{{ mimetype_for(file) }}">
+        </audio>
+    {% elif is_image_file(file) %}
+        <img class="preview-image" src="{{ raw_url }}" alt="{{ file.file_title }}">
+    {% else %}
+        <iframe class="document-frame" src="{{ raw_url }}"></iframe>
+    {% endif %}
+    <a class="btn btn-primary btn-lg mt-3" target="_blank" href="{{ raw_url }}">Open File</a>
+    {% if share.allow_download %}
+        <a class="btn btn-outline-secondary btn-lg mt-3" href="{{ url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id, download=1) }}">Download</a>
+    {% endif %}
+</section>
+{% endblock %}

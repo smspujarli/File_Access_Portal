@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="student-view">
+    <div class="page-head">
+        <h1>{{ file.file_title }}</h1>
+        <a class="btn btn-outline-secondary" href="{{ back_url or url_for('student.shared_link', share_token=share.share_token) }}">Back</a>
+    </div>
+    {% if mimetype_for(file).startswith("audio/") %}
+        <audio class="audio-player" controls preload="metadata">
+            <source src="{{ url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id) }}" type="{{ mimetype_for(file) }}">
+        </audio>
+    {% else %}
+        <video class="video-player" controls preload="metadata">
+            <source src="{{ url_for('student.shared_file_raw', share_token=share.share_token, file_id=file.id) }}" type="{{ mimetype_for(file) }}">
+        </video>
+    {% endif %}
+</section>
+{% endblock %}
